@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Учёт расходов и бюджетов проектов">
+    <title>ProjectFlow — расходы проектов</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <header class="topbar">
+            <a class="brand" href="#" aria-label="ProjectFlow">
+                <span class="brand-mark">P</span>
+                ProjectFlow
+            </a>
+            <div class="account">
+                <div class="avatar">АМ</div>
+                <span>Антон М.</span>
+            </div>
+        </header>
+
+        <main class="container">
+            <section class="page-heading">
+                <div>
+                    <p class="date" id="current-date">Сегодня</p>
+                    <h1>Учёт расходов на проекты</h1>
+                    <p class="subtitle">Контролируйте бюджеты и расходы команды в одном месте.</p>
+                </div>
+                <button class="button button-primary" type="button">+ Добавить проект</button>
+            </section>
+
+            <section class="summary-grid" aria-label="Сводка по бюджетам">
+                <article class="summary-card">
+                    <span class="summary-label">Общий бюджет</span>
+                    <strong>₽ 950 000</strong>
+                </article>
+                <article class="summary-card">
+                    <span class="summary-label">Всего расходов</span>
+                    <strong>₽ 654 000</strong>
+                </article>
+                <article class="summary-card">
+                    <span class="summary-label">Остаток бюджета</span>
+                    <strong class="green-text">₽ 296 000</strong>
+                </article>
+            </section>
+
+            <section class="panel projects-panel" id="projects">
+                <div class="section-heading">
+                    <div>
+                        <h2>Проекты</h2>
+                        <p>Бюджет, потраченная сумма и остаток</p>
+                    </div>
+                    <button class="button button-outline" type="button">+ Добавить проект</button>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Проект</th>
+                                <th>Бюджет</th>
+                                <th>Расходы</th>
+                                <th>Остаток</th>
+                                <th>Использовано</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="project-title">Разработка сайта</td>
+                                <td>₽ 200 000</td>
+                                <td>₽ 124 000</td>
+                                <td class="green-text">₽ 76 000</td>
+                                <td><div class="progress"><span style="width:62%"></span></div><small class="progress-label">62%</small></td>
+                                <td><button class="table-action" type="button">Изменить</button></td>
+                            </tr>
+                            <tr>
+                                <td class="project-title">Маркетинг</td>
+                                <td>₽ 350 000</td>
+                                <td>₽ 210 000</td>
+                                <td class="green-text">₽ 140 000</td>
+                                <td><div class="progress"><span style="width:60%"></span></div><small class="progress-label">60%</small></td>
+                                <td><button class="table-action" type="button">Изменить</button></td>
+                            </tr>
+                            <tr>
+                                <td class="project-title">Мобильное приложение</td>
+                                <td>₽ 400 000</td>
+                                <td>₽ 320 000</td>
+                                <td class="green-text">₽ 80 000</td>
+                                <td><div class="progress"><span class="progress-warning" style="width:80%"></span></div><small class="progress-label">80%</small></td>
+                                <td><button class="table-action" type="button">Изменить</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="lower-grid">
+                <section class="panel expenses-panel" id="expenses">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Последние расходы</h2>
+                            <p>Недавно добавленные операции</p>
+                        </div>
+                        <button class="button button-primary button-small" type="button">+ Добавить расход</button>
+                    </div>
+                    <div class="expense-list">
+                        <div class="expense-row">
+                            <div><strong>Оплата хостинга</strong><small>Разработка сайта · 12 декабря 2026</small></div>
+                            <strong class="expense-value">- ₽ 4 500</strong>
+                        </div>
+                        <div class="expense-row">
+                            <div><strong>Реклама</strong><small>Маркетинг · 11 декабря 2026</small></div>
+                            <strong class="expense-value">- ₽ 18 000</strong>
+                        </div>
+                        <div class="expense-row">
+                            <div><strong>Услуги дизайнера</strong><small>Мобильное приложение · 10 декабря 2026</small></div>
+                            <strong class="expense-value">- ₽ 9 500</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel chart-panel" id="reports">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Расходы по проектам</h2>
+                            <p>Сравнение потраченных средств</p>
+                        </div>
+                    </div>
+                    <div class="chart" role="img" aria-label="Диаграмма расходов по трём проектам">
+                        <div class="chart-row"><span>Сайт</span><div class="chart-track"><i style="width:39%"></i></div><strong>₽ 124 000</strong></div>
+                        <div class="chart-row"><span>Маркетинг</span><div class="chart-track"><i style="width:66%"></i></div><strong>₽ 210 000</strong></div>
+                        <div class="chart-row"><span>Приложение</span><div class="chart-track"><i style="width:100%"></i></div><strong>₽ 320 000</strong></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Макет модального окна. Что надо сделаю в JavaScript. -->
+    <div class="modal-overlay" aria-hidden="true">
+        <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-heading">
+                <div>
+                    <h2 id="modal-title">Добавить расход</h2>
+                    <p>Укажите проект и сумму операции.</p>
+                </div>
+                <button class="close-button" type="button" aria-label="Закрыть">×</button>
+            </div>
+            <form class="expense-form">
+                <label>Проект
+                    <select>
+                        <option value="">Выберите проект</option>
+                        <option>Разработка сайта</option>
+                        <option>Маркетинг</option>
+                        <option>Мобильное приложение</option>
+                    </select>
+                </label>
+                <label>Сумма, ₽<input type="number" min="1" placeholder="Например, 5000"></label>
+                <label>Описание<input type="text" placeholder="На что потрачены средства"></label>
+                <label>Дата<input type="date"></label>
+                <div class="form-actions">
+                    <button class="button button-outline" type="button">Отмена</button>
+                    <button class="button button-primary" type="button">Добавить расход</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <!-- Чтобы дата актуальная была -->
+    <script>
+        const dateElement = document.getElementById('current-date');
+        dateElement.textContent = new Intl.DateTimeFormat('ru-RU', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        }).format(new Date());
+    </script>
+</body>
+</html>
