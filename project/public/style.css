@@ -133,3 +133,23 @@ th:first-child, td:first-child { padding-left: 0; }
     .chart-row { grid-template-columns: 65px minmax(25px, 1fr) auto; gap: 5px; }
     .chart-row strong { font-size: 8px; }
 }
+
+.red-text { color: #d85d5d !important; }
+.actions-cell { display: flex; align-items: center; gap: 5px; }
+.delete-action { color: #bd6262; }
+.expense-row-actions { display: flex; align-items: center; gap: 8px; }
+.expense-delete { width: 23px; height: 23px; border: 0; border-radius: 6px; color: #bd6262; background: #fff0f0; font-size: 16px; }
+.empty-state { padding: 18px 0; color: var(--muted); font-size: 11px; }
+.modal-overlay.is-open { display: grid; animation: overlay-in .18s ease; }
+.modal-overlay.is-open .modal { animation: modal-in .18s ease; }
+body.modal-open { overflow: hidden; }
+.toast { position: fixed; right: 22px; bottom: 22px; z-index: 20; max-width: min(360px, calc(100% - 32px)); padding: 12px 16px; border-radius: 9px; color: #fff; background: #209d75; box-shadow: 0 8px 24px rgba(0,0,0,.15); font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(10px); transition: .2s ease; }
+.toast-visible { opacity: 1; transform: translateY(0); }
+.toast-error { background: #c65e5e; }
+.chart-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 560px) {
+    .actions-cell { flex-wrap: wrap; }
+    .toast { right: 12px; bottom: 12px; }
+}

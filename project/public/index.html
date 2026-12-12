@@ -27,21 +27,21 @@
                     <h1>Учёт расходов на проекты</h1>
                     <p class="subtitle">Контролируйте бюджеты и расходы команды в одном месте.</p>
                 </div>
-                <button class="button button-primary" type="button">+ Добавить проект</button>
+                <button class="button button-primary" type="button">＋ Добавить проект</button>
             </section>
 
             <section class="summary-grid" aria-label="Сводка по бюджетам">
                 <article class="summary-card">
                     <span class="summary-label">Общий бюджет</span>
-                    <strong>₽ 950 000</strong>
+                    <strong>₽ 1 250 000</strong>
                 </article>
                 <article class="summary-card">
                     <span class="summary-label">Всего расходов</span>
-                    <strong>₽ 654 000</strong>
+                    <strong>₽ 784 000</strong>
                 </article>
                 <article class="summary-card">
                     <span class="summary-label">Остаток бюджета</span>
-                    <strong class="green-text">₽ 296 000</strong>
+                    <strong class="green-text">₽ 466 000</strong>
                 </article>
             </section>
 
@@ -51,7 +51,7 @@
                         <h2>Проекты</h2>
                         <p>Бюджет, потраченная сумма и остаток</p>
                     </div>
-                    <button class="button button-outline" type="button">+ Добавить проект</button>
+                    <button class="button button-outline" type="button">＋ Добавить проект</button>
                 </div>
                 <div class="table-scroll">
                     <table>
@@ -102,20 +102,20 @@
                             <h2>Последние расходы</h2>
                             <p>Недавно добавленные операции</p>
                         </div>
-                        <button class="button button-primary button-small" type="button">+ Добавить расход</button>
+                        <button class="button button-primary button-small" type="button">＋ Добавить расход</button>
                     </div>
                     <div class="expense-list">
                         <div class="expense-row">
                             <div><strong>Оплата хостинга</strong><small>Разработка сайта · 12 декабря 2026</small></div>
-                            <strong class="expense-value">- ₽ 4 500</strong>
+                            <strong class="expense-value">− ₽ 4 500</strong>
                         </div>
                         <div class="expense-row">
                             <div><strong>Реклама</strong><small>Маркетинг · 11 декабря 2026</small></div>
-                            <strong class="expense-value">- ₽ 18 000</strong>
+                            <strong class="expense-value">− ₽ 18 000</strong>
                         </div>
                         <div class="expense-row">
                             <div><strong>Услуги дизайнера</strong><small>Мобильное приложение · 10 декабря 2026</small></div>
-                            <strong class="expense-value">- ₽ 9 500</strong>
+                            <strong class="expense-value">− ₽ 9 500</strong>
                         </div>
                     </div>
                 </section>
@@ -137,7 +137,6 @@
         </main>
     </div>
 
-    <!-- Макет модального окна. Что надо сделаю в JavaScript. -->
     <div class="modal-overlay" aria-hidden="true">
         <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div class="modal-heading">
@@ -167,7 +166,6 @@
         </section>
     </div>
 
-    <!-- Чтобы дата актуальная была -->
     <script>
         const dateElement = document.getElementById('current-date');
         dateElement.textContent = new Intl.DateTimeFormat('ru-RU', {
@@ -176,5 +174,6 @@
             year: 'numeric'
         }).format(new Date());
     </script>
+    <script src="script.js"></script>
 </body>
 </html>
