@@ -4,7 +4,7 @@ function formatMoney(value) {
         style: 'currency',
         currency: 'RUB',
         maximumFractionDigits: 0
-    }).format(value);
+    }).format(Number(value) || 0);
 }
 
 // Запросы к серверу
@@ -13,7 +13,6 @@ async function api(url, options = {}) {
         headers: { 'Content-Type': 'application/json' },
         ...options
     });
-
     const data = await response.json();
 
     if (!response.ok) {
@@ -25,7 +24,7 @@ async function api(url, options = {}) {
 
 // Защита текста при выводе в HTML
 function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;',
         '<': '&lt;',
         '>': '&gt;',
@@ -35,16 +34,21 @@ function escapeHtml(value) {
 }
 
 // Уведомления
-function showToast(message) {
+function showToast(message, isError = false) {
     const toast = document.getElementById('toast');
-
     toast.textContent = message;
-    toast.classList.add('show');
+    toast.classList.toggle('toast-error', isError);
+    toast.classList.add('toast-visible');
 
-    setTimeout(() => {
-        toast.classList.remove('show');
-    }, 2500);
+    clearTimeout(showToast.timer);
+
+    showToast.timer = setTimeout(() => {
+        toast.classList.remove('toast-visible');
+    }, 2600);
 }
+
+// Кэш проектов
+let projectsCache = [];
 
 // Получение данных с сервера
 async function loadData() {
@@ -55,13 +59,15 @@ async function loadData() {
             api('/api/reports/summary')
         ]);
 
+        projectsCache = projects;
+
         renderProjects(projects);
         renderExpenses(expenses);
         renderSummary(summary);
         renderChart(projects);
 
     } catch (error) {
-        showToast(error.message);
+        showToast(error.message, true);
     }
 }
 
@@ -76,9 +82,6 @@ function renderSummary(summary) {
     document.getElementById('total-remaining').textContent =
         formatMoney(summary.total_remaining);
 
-    document.getElementById('project-count').textContent =
-        summary.project_count;
-
     document.getElementById('current-date').textContent =
         new Intl.DateTimeFormat('ru-RU', {
             day: 'numeric',
@@ -91,57 +94,62 @@ function renderSummary(summary) {
 function renderProjects(projects) {
     const body = document.getElementById('projects-body');
 
-    if (projects.length === 0) {
+    if (!projects.length) {
         body.innerHTML = `
             <tr>
-                <td colspan="6" class="empty">
+                <td colspan="6" class="empty-state">
                     Проектов пока нет
                 </td>
-            </tr>
-        `;
+            </tr>`;
         return;
     }
 
     body.innerHTML = projects.map(project => {
-        const percent = Math.min(
-            100,
-            project.spent / project.budget * 100
-        );
+        const percent = project.budget > 0
+            ? Math.min(100, project.spent / project.budget * 100)
+            : 0;
+
+        const remainingClass =
+            project.remaining < 0 ? 'red-text' : 'green-text';
+
+        const progressClass =
+            percent >= 80 ? 'progress-warning' : '';
 
         return `
             <tr>
-                <td class="project-name">
+                <td class="project-title">
                     ${escapeHtml(project.name)}
                 </td>
-
                 <td>${formatMoney(project.budget)}</td>
                 <td>${formatMoney(project.spent)}</td>
-                <td class="remaining">
+                <td class="${remainingClass}">
                     ${formatMoney(project.remaining)}
                 </td>
-
-                <td class="progress-cell">
-                    <div class="progress-label">
-                        ${percent.toFixed(0)}%
-                    </div>
+                <td>
                     <div class="progress">
-                        <span style="width: ${percent}%"></span>
+                        <span class="${progressClass}"
+                            style="width:${percent}%">
+                        </span>
+                    </div>
+                    <small class="progress-label">
+                        ${percent.toFixed(0)}%
+                    </small>
+                </td>
+                <td>
+                    <div class="actions-cell">
+                        <button class="table-action"
+                            type="button"
+                            data-edit="${project.id}">
+                            Изменить
+                        </button>
+                        <button class="table-action delete-action"
+                            type="button"
+                            data-delete="${project.id}">
+                            Удалить
+                        </button>
                     </div>
                 </td>
-
-                <td class="actions">
-                    <button class="text-button"
-                        data-edit="${project.id}">
-                        Изменить
-                    </button>
-
-                    <button class="text-button danger"
-                        data-delete="${project.id}">
-                        Удалить
-                    </button>
-                </td>
-            </tr>
-        `;
+            </tr>`;
     }).join('');
 }
 
@@ -149,32 +157,30 @@ function renderProjects(projects) {
 function renderExpenses(expenses) {
     const list = document.getElementById('expenses-list');
 
-    if (expenses.length === 0) {
-        list.innerHTML = '<p class="empty">Расходов пока нет</p>';
+    if (!expenses.length) {
+        list.innerHTML = `
+            <p class="empty-state">Расходов пока нет</p>`;
         return;
     }
 
     list.innerHTML = expenses.slice(0, 7).map(expense => `
-        <div class="expense-item">
+        <div class="expense-row">
             <div>
-                <div class="expense-title">
-                    ${escapeHtml(expense.description)}
-                </div>
-
-                <div class="expense-meta">
+                <strong>${escapeHtml(expense.description)}</strong>
+                <small>
                     ${escapeHtml(expense.project_name)}
                     · ${escapeHtml(expense.date)}
-                </div>
+                </small>
             </div>
-
-            <div class="expense-right">
-                <div class="expense-amount">
-                    ${formatMoney(expense.amount)}
-                </div>
-
-                <button class="text-button danger"
+            <div class="expense-row-actions">
+                <strong class="expense-value">
+                    − ${formatMoney(expense.amount)}
+                </strong>
+                <button class="expense-delete"
+                    type="button"
+                    aria-label="Удалить расход"
                     data-delete-expense="${expense.id}">
-                    Удалить
+                    ×
                 </button>
             </div>
         </div>
@@ -185,88 +191,111 @@ function renderExpenses(expenses) {
 function renderChart(projects) {
     const chart = document.getElementById('chart');
 
-    if (projects.length === 0) {
-        chart.innerHTML = '<p class="empty">Нет данных</p>';
+    if (!projects.length) {
+        chart.innerHTML = `
+            <p class="empty-state">Нет данных</p>`;
         return;
     }
 
     const maxSpent = Math.max(
         1,
-        ...projects.map(project => project.spent)
+        ...projects.map(project => Number(project.spent) || 0)
     );
 
     chart.innerHTML = projects.map(project => {
-        const percent = project.spent / maxSpent * 100;
+        const percent =
+            (Number(project.spent) || 0) / maxSpent * 100;
 
         return `
             <div class="chart-row">
-                <span class="chart-name">
-                    ${escapeHtml(project.name)}
-                </span>
-
+                <span>${escapeHtml(project.name)}</span>
                 <div class="chart-track">
-                    <span style="width: ${percent}%"></span>
+                    <i style="width:${percent}%"></i>
                 </div>
-
-                <span class="chart-value">
-                    ${formatMoney(project.spent)}
-                </span>
-            </div>
-        `;
+                <strong>${formatMoney(project.spent)}</strong>
+            </div>`;
     }).join('');
 }
 
 // Закрытие модального окна
 function closeModal() {
     document.getElementById('modal-root').innerHTML = '';
+    document.body.classList.remove('modal-open');
 }
 
 // Создание модального окна
-function openModal(title, fields, onSubmit) {
+function openModal(title, description, fields, onSubmit) {
     const root = document.getElementById('modal-root');
 
     root.innerHTML = `
-        <div class="modal-backdrop">
-            <section class="modal">
-                <h2>${title}</h2>
+        <div class="modal-overlay is-open">
+            <section class="modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="modal-title">
 
-                <form id="modal-form">
+                <div class="modal-heading">
+                    <div>
+                        <h2 id="modal-title">
+                            ${escapeHtml(title)}
+                        </h2>
+                        <p>${escapeHtml(description)}</p>
+                    </div>
+
+                    <button class="close-button"
+                        type="button"
+                        aria-label="Закрыть">
+                        ×
+                    </button>
+                </div>
+
+                <form class="expense-form" id="modal-form">
                     ${fields}
 
-                    <div class="modal-actions">
-                        <button type="button"
-                            class="button button-light"
+                    <div class="form-actions">
+                        <button class="button button-outline"
+                            type="button"
                             id="cancel-modal">
                             Отмена
                         </button>
-
-                        <button type="submit"
-                            class="button button-primary">
+                        <button class="button button-primary"
+                            type="submit">
                             Сохранить
                         </button>
                     </div>
                 </form>
             </section>
-        </div>
-    `;
+        </div>`;
 
-    document.getElementById('cancel-modal')
+    document.body.classList.add('modal-open');
+
+    root.querySelector('.close-button')
         .addEventListener('click', closeModal);
 
-    document.getElementById('modal-form')
+    root.querySelector('#cancel-modal')
+        .addEventListener('click', closeModal);
+
+    root.querySelector('.modal-overlay')
+        .addEventListener('click', event => {
+            if (event.target.classList.contains('modal-overlay')) {
+                closeModal();
+            }
+        });
+
+    root.querySelector('#modal-form')
         .addEventListener('submit', async event => {
             event.preventDefault();
 
-            const formData = Object.fromEntries(
+            const data = Object.fromEntries(
                 new FormData(event.target).entries()
             );
 
             try {
-                await onSubmit(formData);
+                await onSubmit(data);
                 closeModal();
                 await loadData();
             } catch (error) {
-                showToast(error.message);
+                showToast(error.message, true);
             }
         });
 }
@@ -274,21 +303,19 @@ function openModal(title, fields, onSubmit) {
 // Поле формы
 function createField(label, name, type, extra = '') {
     return `
-        <label class="form-field">
-            <span>${label}</span>
+        <label>
+            ${label}
             <input
                 type="${type}"
                 name="${name}"
                 ${extra}
-                required
-            >
-        </label>
-    `;
+                required>
+        </label>`;
 }
 
 // Добавление или изменение проекта
-async function openProjectModal(project = null) {
-    const isEdit = project !== null;
+function openProjectModal(project = null) {
+    const editing = Boolean(project);
 
     const fields = `
         ${createField(
@@ -307,60 +334,68 @@ async function openProjectModal(project = null) {
     `;
 
     openModal(
-        isEdit ? 'Изменить проект' : 'Новый проект',
+        editing ? 'Изменить проект' : 'Добавить проект',
+        'Укажите название и бюджет проекта.',
         fields,
         async data => {
             await api(
-                isEdit
+                editing
                     ? `/api/projects/${project.id}`
                     : '/api/projects',
                 {
-                    method: isEdit ? 'PUT' : 'POST',
+                    method: editing ? 'PUT' : 'POST',
                     body: JSON.stringify({
-                        name: data.name,
+                        name: data.name.trim(),
                         budget: Number(data.budget)
                     })
                 }
             );
 
-            showToast('Проект сохранён');
+            showToast(
+                editing ? 'Проект обновлён' : 'Проект добавлен'
+            );
         }
     );
 
-    if (isEdit) {
-        document.querySelector('[name="name"]').value = project.name;
-        document.querySelector('[name="budget"]').value = project.budget;
+    if (editing) {
+        document.querySelector('[name="name"]').value =
+            project.name;
+
+        document.querySelector('[name="budget"]').value =
+            project.budget;
     }
 }
 
 // Добавление расхода
-async function openExpenseModal() {
-    const projects = await api('/api/projects');
-
-    if (projects.length === 0) {
-        showToast('Сначала создайте проект');
+function openExpenseModal() {
+    if (!projectsCache.length) {
+        showToast('Сначала создайте проект', true);
         return;
     }
 
-    const options = projects.map(project => `
-        <option value="${project.id}">
+    // Формирование списка проектов
+    const options = projectsCache.map((project, index) => `
+        <option value="${project.id}" ${index === 0 ? 'selected' : ''}>
             ${escapeHtml(project.name)}
         </option>
     `).join('');
 
-    const today = new Date();
-    const offset = today.getTimezoneOffset();
-    const localToday = new Date(
-        today.getTime() - offset * 60000
+    // Получение текущей даты
+    const now = new Date();
+
+    const localDate = new Date(
+        now.getTime() - now.getTimezoneOffset() * 60000
     ).toISOString().slice(0, 10);
 
     const fields = `
-        <label class="form-field">
-            <span>Проект</span>
-            <select name="project_id" required>
+        <label>
+            Проект
+            <select name="project_id" id="expense-project" required>
                 ${options}
             </select>
         </label>
+
+        <label id="expense-remaining"></label>
 
         ${createField(
             'Сумма, ₽',
@@ -380,28 +415,54 @@ async function openExpenseModal() {
             'Дата',
             'date',
             'date',
-            `value="${localToday}"`
+            `value="${localDate}"`
         )}
     `;
 
-    openModal('Добавить расход', fields, async data => {
-        await api('/api/expenses', {
-            method: 'POST',
-            body: JSON.stringify({
-                project_id: Number(data.project_id),
-                amount: Number(data.amount),
-                description: data.description,
-                date: data.date
-            })
-        });
+    // Отправка нового расхода на сервер
+    openModal(
+        'Добавить расход',
+        'Укажите проект и сумму операции.',
+        fields,
+        async data => {
+            await api('/api/expenses', {
+                method: 'POST',
+                body: JSON.stringify({
+                    project_id: Number(data.project_id),
+                    amount: Number(data.amount),
+                    description: data.description.trim(),
+                    date: data.date
+                })
+            });
 
-        showToast('Расход добавлен');
-    });
+            showToast('Расход добавлен');
+        }
+    );
+
+    // Отображение остатка бюджета выбранного проекта
+    const select = document.getElementById('expense-project');
+    const remaining = document.getElementById('expense-remaining');
+
+    function updateRemaining() {
+        const project = projectsCache.find(
+            item => item.id === Number(select.value)
+        );
+
+        remaining.textContent = project
+            ? `Остаток бюджета: ${formatMoney(project.remaining)}`
+            : '';
+    }
+
+    select.addEventListener('change', updateRemaining);
+    updateRemaining();
 }
 
 // Обработчики кнопок
-document.getElementById('add-project')
-    .addEventListener('click', () => openProjectModal());
+document.querySelectorAll(
+    '#add-project, #add-project-secondary'
+).forEach(button => {
+    button.addEventListener('click', () => openProjectModal());
+});
 
 document.getElementById('add-expense')
     .addEventListener('click', openExpenseModal);
@@ -413,8 +474,7 @@ document.getElementById('projects-body')
         const deleteId = event.target.dataset.delete;
 
         if (editId) {
-            const projects = await api('/api/projects');
-            const project = projects.find(
+            const project = projectsCache.find(
                 item => item.id === Number(editId)
             );
 
@@ -423,7 +483,9 @@ document.getElementById('projects-body')
             }
         }
 
-        if (deleteId && confirm('Удалить проект?')) {
+        if (deleteId && confirm(
+            'Удалить проект? Все его расходы также будут удалены.'
+        )) {
             try {
                 await api(`/api/projects/${deleteId}`, {
                     method: 'DELETE'
@@ -431,8 +493,9 @@ document.getElementById('projects-body')
 
                 showToast('Проект удалён');
                 await loadData();
+
             } catch (error) {
-                showToast(error.message);
+                showToast(error.message, true);
             }
         }
     });
@@ -450,8 +513,9 @@ document.getElementById('expenses-list')
 
                 showToast('Расход удалён');
                 await loadData();
+
             } catch (error) {
-                showToast(error.message);
+                showToast(error.message, true);
             }
         }
     });
