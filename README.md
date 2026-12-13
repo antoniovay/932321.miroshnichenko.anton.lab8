@@ -22,3 +22,6 @@
 - SQLite
 - DevTools
 
+## ER-диаграмма
+
+<img width="971" height="604" alt="Снимок экрана — 2026-12-14 в 04 16 23" src="https://github.com/user-attachments/assets/a48f132d-f1db-48aa-8b2a-e5504823bba2" />
