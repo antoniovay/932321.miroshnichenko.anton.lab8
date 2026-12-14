@@ -264,7 +264,7 @@ fetch('/api/expenses', {
         'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-        project_id: 12,
+        project_id: 2,
         amount: 1500,
         description: 'Проверка превышения бюджета',
         date: '2026-12-15'
@@ -316,6 +316,6 @@ fetch('/api/expenses/999999', {
 - Поддержка PWA и кеширование статических файлов.
 - ER-диаграмма базы данных.
 
-## ER-диаграмма
+## ER-диаграмма базы данных
 
 <img width="971" height="604" alt="Снимок экрана — 2026-12-14 в 04 16 23" src="https://github.com/user-attachments/assets/a48f132d-f1db-48aa-8b2a-e5504823bba2" />
